@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { packageService } from "@/lib/packageService";
 import { useAuthStore } from "@/stores/authStore";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ShareButton } from "@/components/common/ShareButton";
 import { SEO } from "@/components/common/SEO";
 import { CheckCircle2, Filter } from "lucide-react";
@@ -35,7 +35,15 @@ export default function PackagesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedType, setSelectedType] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [searchParams] = useSearchParams();
+  const searchParamQuery = searchParams.get("search") || "";
+  const [searchQuery, setSearchQuery] = useState<string>(searchParamQuery);
+
+  useEffect(() => {
+    if (searchParamQuery) {
+      setSearchQuery(searchParamQuery);
+    }
+  }, [searchParamQuery]);
 
   useEffect(() => {
     const fetchProducts = async () => {

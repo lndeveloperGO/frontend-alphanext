@@ -10,6 +10,13 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils"
 import { SEO } from "@/components/common/SEO";
 import { ShareButton } from "@/components/common/ShareButton";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 import {
   BookOpen,
@@ -150,7 +157,7 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background">
       <SEO
-        title="Latihan Ujian Terbaik"
+        title="Next Level"
         description="Persiapkan ujian masuk perguruan tinggi dengan latihan cerdas, analitik mendalam, dan materi komprehensif di AlphaNext."
       />
       <Navbar />
@@ -162,14 +169,14 @@ export default function LandingPage() {
           <div className="mx-auto max-w-4xl text-center">
             <div className="animate-fade-in mb-6 inline-flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary">
               <Zap className="h-4 w-4" />
-              <span>Terpercaya oleh 10.000+ pelajar</span>
+              <span>1.000.000+ Bank Soal Siap Melatihmu!</span>
             </div>
             <h1 className="animate-slide-up mb-6 text-4xl font-extrabold tracking-tight text-foreground md:text-5xl lg:text-6xl">
               {appTagline} {" "}
               <span className="text-gradient">{appName}</span>
             </h1>
             <p className="animate-slide-up stagger-1 mb-8 text-lg text-muted-foreground md:text-xl">
-              Persiapkan ujian masuk perguruan tinggi dengan latihan cerdas, analitik mendalam, dan materi komprehensif.
+              #BisaKarenaTerbiasa berlatih untuk lewati seluruh tahapan seleksi abdinegara.
             </p>
             <div className="animate-slide-up stagger-2 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Button size="xl" variant="hero" asChild>
@@ -179,7 +186,7 @@ export default function LandingPage() {
                 </Link>
               </Button>
               <Button size="xl" variant="outline" asChild>
-                <Link to="#features">Explore Features</Link>
+                <Link to="#features">Update Terbaru</Link>
               </Button>
             </div>
           </div>
@@ -187,10 +194,10 @@ export default function LandingPage() {
           {/* Stats */}
           <div className="animate-slide-up stagger-3 mx-auto mt-16 grid max-w-3xl grid-cols-2 gap-8 md:grid-cols-4">
             {[
-              { value: "10K+", label: "Pelajar Aktif" },
-              { value: "50K+", label: "Pertanyaan" },
-              { value: "98%", label: "Kesempatan Masuk PTN & Dinas" },
-              { value: "4.9/5", label: "Rating dari Murid" },
+              { value: "10K+", label: "Motivator Aktif" },
+              { value: "50K+", label: "Pengajar Terbaik" },
+              { value: "1K+", label: "Pengguna Aktif" },
+              { value: "94%+", label: "Materi Prediktif" },
             ].map((stat) => (
               <div key={stat.label} className="text-center">
                 <div className="text-3xl font-bold text-primary">{stat.value}</div>
@@ -206,26 +213,39 @@ export default function LandingPage() {
         <div className="container mx-auto px-4">
           <div className="mx-auto mb-12 max-w-2xl text-center">
             <h2 className="mb-4 text-3xl font-bold md:text-4xl">
-              Semua yang kamu butuhkan untuk <span className="text-primary">Berhasil</span>
+              Semua yang kamu butuhkan untuk <span className="text-primary">LULUS TERPILIH</span>
             </h2>
-            <p className="text-lg text-muted-foreground">
+            {/* <p className="text-lg text-muted-foreground">
               Fitur lengkap yang dirancang untuk membantumu belajar lebih cerdas dan mencapai tujuan akademikmu.
-            </p>
+            </p> */}
           </div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {features.map((feature, index) => (
-              <div
-                key={feature.title}
-                className="hover-lift rounded-2xl border bg-card p-6 transition-all"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              >
-                <div className="mb-4 inline-flex rounded-xl bg-primary/10 p-3">
-                  <feature.icon className="h-6 w-6 text-primary" />
-                </div>
-                <h3 className="mb-2 text-lg font-semibold">{feature.title}</h3>
-                <p className="text-muted-foreground">{feature.description}</p>
-              </div>
-            ))}
+          <div className="relative mx-auto max-w-5xl px-12">
+            <Carousel
+              opts={{
+                align: "start",
+                loop: true,
+              }}
+              className="w-full"
+            >
+              <CarouselContent>
+                {features.map((feature, index) => (
+                  <CarouselItem key={feature.title} className="basis-full md:basis-1/2 lg:basis-1/3">
+                    <div
+                      className="h-full hover-lift rounded-2xl border bg-card p-6 transition-all"
+                      style={{ animationDelay: `${index * 0.1}s` }}
+                    >
+                      <div className="mb-4 inline-flex rounded-xl bg-primary/10 p-3">
+                        <feature.icon className="h-6 w-6 text-primary" />
+                      </div>
+                      <h3 className="mb-2 text-lg font-semibold">{feature.title}</h3>
+                      <p className="text-muted-foreground">{feature.description}</p>
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="-left-4 lg:-left-12" />
+              <CarouselNext className="-right-4 lg:-right-12" />
+            </Carousel>
           </div>
         </div>
       </section>
@@ -235,11 +255,11 @@ export default function LandingPage() {
         <div className="container mx-auto px-4">
           <div className="mx-auto mb-12 max-w-2xl text-center">
             <h2 className="mb-4 text-3xl font-bold md:text-4xl">
-              Mudah, Harga <span className="text-primary">Terjangkau</span>
+              Are you <span className="text-primary">Ready?</span>
             </h2>
-            <p className="text-lg text-muted-foreground">
+            {/* <p className="text-lg text-muted-foreground">
               Pilih paket yang sesuai dengan kebutuhan belajarmu dan mulai perjalanan sukses akademikmu hari ini.
-            </p>
+            </p> */}
           </div>
 
           {loading ? (
@@ -320,40 +340,50 @@ export default function LandingPage() {
         <div className="container mx-auto px-4">
           <div className="mx-auto mb-12 max-w-2xl text-center">
             <h2 className="mb-4 text-3xl font-bold md:text-4xl">
-              Apa kata <span className="text-primary">Mereka</span>
+              Mereka sudah <span className="text-primary">memulai</span>
             </h2>
-            <p className="text-lg text-muted-foreground">
+            {/* <p className="text-lg text-muted-foreground">
               bergabung dengan ribuan pelajar yang telah sukses bersama AlphaNext
-            </p>
+            </p> */}
           </div>
-          <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
-            {testimonials.map((testimonial) => (
-              <div
-                key={testimonial.name}
-                className="rounded-2xl border bg-card p-6 transition-all hover-lift"
-              >
-                <div className="mb-4 flex gap-1">
-                  {Array.from({ length: testimonial.rating }).map((_, i) => (
-                    <Star key={i} className="h-5 w-5 fill-warning text-warning" />
-                  ))}
-                </div>
-                <p className="mb-4 text-muted-foreground">"{testimonial.content}"</p>
-                <div className="flex items-center gap-3">
-                  <img
-                    src={testimonial.avatar}
-                    alt={testimonial.name}
-                    className="h-10 w-10 rounded-full bg-muted"
-                  />
-                  <div>
-                    <div className="font-semibold">{testimonial.name}</div>
-                    <div className="text-sm text-muted-foreground">{testimonial.role}</div>
-                  </div>
-                </div>
-              </div>
-            ))}
-
-
-
+          <div className="relative mx-auto max-w-5xl px-12">
+            <Carousel
+              opts={{
+                align: "start",
+                loop: true,
+              }}
+              className="w-full"
+            >
+              <CarouselContent>
+                {testimonials.map((testimonial) => (
+                  <CarouselItem key={testimonial.name} className="basis-full md:basis-1/2 lg:basis-1/3">
+                    <div
+                      className="h-full rounded-2xl border bg-card p-6 transition-all hover-lift"
+                    >
+                      <div className="mb-4 flex gap-1">
+                        {Array.from({ length: testimonial.rating }).map((_, i) => (
+                          <Star key={i} className="h-5 w-5 fill-warning text-warning" />
+                        ))}
+                      </div>
+                      <p className="mb-4 text-muted-foreground">"{testimonial.content}"</p>
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={testimonial.avatar}
+                          alt={testimonial.name}
+                          className="h-10 w-10 rounded-full bg-muted"
+                        />
+                        <div>
+                          <div className="font-semibold">{testimonial.name}</div>
+                          <div className="text-sm text-muted-foreground">{testimonial.role}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="-left-4 lg:-left-12" />
+              <CarouselNext className="-right-4 lg:-right-12" />
+            </Carousel>
           </div>
         </div>
       </section>
@@ -366,13 +396,13 @@ export default function LandingPage() {
           backgroundPosition: "center",
         }}>
         <div className="container mx-auto px-4 text-center">
-          <h2 className="mb-4 text-3xl font-bold text-primary-foreground md:text-4xl">
+          {/* <h2 className="mb-4 text-3xl font-bold text-primary-foreground md:text-4xl">
             Siap Memulai Perjalananmu?
           </h2>
           <p className="mx-auto mb-8 max-w-2xl text-lg text-primary-foreground/80">
             Bergabung dengan ribuan pelajar yang telah sukses bersama AlphaNext.
             Mulai uji coba gratis hari ini.
-          </p>
+          </p> */}
           <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Button size="xl" variant="hero-outline" asChild>
               <Link to="/register">

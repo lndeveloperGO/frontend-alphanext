@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,8 @@ export default function UserPackages() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [startingPackageId, setStartingPackageId] = useState<number | null>(null);
+  const [searchParams] = useSearchParams();
+  const searchParamQuery = searchParams.get("search")?.toLowerCase() || "";
 
   const navigate = useNavigate();
   const { setSelectedPackage } = useCheckoutStore();
@@ -82,8 +84,16 @@ export default function UserPackages() {
         // Fetch dashboard data (bundles, regular packages, promos)
         const dashboardResponse = await userService.getDashboard();
         if (dashboardResponse.success) {
-          setBundles(dashboardResponse.data.bundles.filter(b => b.is_active));
-          setRegular(dashboardResponse.data.regular.filter(r => r.is_active));
+          let bundleList = dashboardResponse.data.bundles.filter(b => b.is_active);
+          let regularList = dashboardResponse.data.regular.filter(r => r.is_active);
+
+          if (searchParamQuery) {
+            bundleList = bundleList.filter(b => b.name.toLowerCase().includes(searchParamQuery));
+            regularList = regularList.filter(r => r.package?.name.toLowerCase().includes(searchParamQuery) || r.name.toLowerCase().includes(searchParamQuery));
+          }
+
+          setBundles(bundleList);
+          setRegular(regularList);
           setPromos(dashboardResponse.data.promos.filter(p => p.status === 'active'));
         }
 
@@ -100,7 +110,7 @@ export default function UserPackages() {
     };
 
     fetchData();
-  }, []);
+  }, [searchParamQuery]);
 
   const handleSelectPackage = (product: PackageItem) => {
     setSelectedPackage(product);

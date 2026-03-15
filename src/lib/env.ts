@@ -52,14 +52,14 @@ const getEnv = (): EnvVariables => {
   return {
     APP_NAME: getRuntimeEnv('VITE_APP_NAME', 'AlphaNext'),
     API_BASE_URL: getRuntimeEnv('VITE_API_BASE_URL', ''),
-    APP_TAGLINE: getRuntimeEnv('VITE_APP_TAGLINE', 'AlphaNext Learning Platform'),
+    APP_TAGLINE: getRuntimeEnv('VITE_APP_TAGLINE', 'Ready For The Next Level'),
     THEME_PRIMARY: getRuntimeEnv('VITE_THEME_PRIMARY', '#6366F1'),
     THEME_SECONDARY: getRuntimeEnv('VITE_THEME_SECONDARY', '#EC4899'),
     THEME_ACCENT: getRuntimeEnv('VITE_THEME_ACCENT', '#10B981'),
     THEME_DARK_BG: getRuntimeEnv('VITE_THEME_DARK_BG', '#0F172A'),
     THEME_LIGHT_BG: getRuntimeEnv('VITE_THEME_LIGHT_BG', '#F8FAFC'),
     OG_TITLE: getRuntimeEnv('VITE_OG_TITLE', 'AlphaNext'),
-    OG_DESCRIPTION: getRuntimeEnv('VITE_OG_DESCRIPTION', 'AlphaNext Learning Platform'),
+    OG_DESCRIPTION: getRuntimeEnv('VITE_OG_DESCRIPTION', 'Ready For The Next Level'),
     OG_IMAGE: getRuntimeEnv('VITE_OG_IMAGE', '/og-image.png'),
   };
 };

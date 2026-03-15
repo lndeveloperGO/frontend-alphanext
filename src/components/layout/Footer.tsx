@@ -100,7 +100,7 @@ export function Footer() {
         </div> */}
 
         <div className="border-t text-center text-sm text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} AlphaNext.id Hak cipta dilindungi undang-undang.</p>
+          <p>&copy; {new Date().getFullYear()} PT BUKAN ORANG DALAM</p>
         </div>
       </div>
     </footer>
