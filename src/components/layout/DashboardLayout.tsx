@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuthStore } from "@/stores/authStore";
 import { getAppName, getThemePrimary } from "@/lib/env";
 import { authService } from "@/lib/authService";
+import { userService } from "@/lib/userService";
 const appName = getAppName();
 import {
   ChevronLeft,
@@ -26,12 +27,18 @@ import {
   Tag,
   ShoppingCart,
   CreditCard,
+  ChevronDown,
+  Calendar,
+  Bell,
+  Settings,
 } from "lucide-react";
+import { NotificationBell } from "../notifications/NotificationBell";
 
 interface NavItem {
   title: string;
   href: string;
   icon: React.ElementType;
+  subItems?: { title: string; href: string }[];
 }
 
 const adminNavItems: NavItem[] = [
@@ -42,25 +49,26 @@ const adminNavItems: NavItem[] = [
   { title: "Paket", href: "/admin/packages", icon: Package },
   { title: "Pertanyaan", href: "/admin/questions", icon: FileQuestion },
   { title: "Pengguna", href: "/admin/users", icon: Users },
+  { title: "Notifikasi", href: "/admin/notifications", icon: Bell },
   { title: "Pesanan", href: "/admin/orders", icon: FileQuestion },
   // { title: "Vouchers", href: "/admin/vouchers", icon: Ticket },
   { title: "Materi", href: "/admin/materials", icon: BookOpen },
   // { title: "Rankings", href: "/admin/rankings", icon: Trophy },
   { title: "Profil", href: "/admin/profile", icon: User },
+  { title: "Pengaturan Situs", href: "/admin/site-settings", icon: Settings },
   { title: "Pengaturan Midtrans", href: "/admin/midtrans-settings", icon: CreditCard },
+  { title: "Kalender Seleksi", href: "/admin/selection-calendar", icon: Calendar },
 ];
 
 const userNavItems: NavItem[] = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { title: "Paket", href: "/dashboard/packages", icon: Package },
-  { title: "Pesanan Saya", href: "/dashboard/user/orders", icon: FileQuestion },
-  { title: "Tryouts & Latihan", href: "/dashboard/tryouts", icon: ClipboardList },
+  { title: "Persiapan Seleksi", href: "/dashboard/packages?type=bimbel", icon: BookOpen },
+  { title: "Tryout & Latihan", href: "/dashboard/packages?type=tryout", icon: ClipboardList },
   { title: "Tryout Akbar", href: "/dashboard/tryout-akbar", icon: Trophy },
-  { title: "Materi", href: "/dashboard/materials", icon: BookOpen },
-  { title: "Profil Saya", href: "/dashboard/profile", icon: User },
-  // { title: "Test Page", href: "/dashboard/test", icon: FileQuestion },
-  // { title: "History", href: "/dashboard/history", icon: BookOpen },
+  { title: "Pesanan Saya", href: "/dashboard/user/orders", icon: CreditCard },
   { title: "Peringkat", href: "/dashboard/rankings", icon: Trophy },
+  { title: "Kalender Seleksi", href: "/dashboard/selection-calendar", icon: Calendar },
+  { title: "Profil Saya", href: "/dashboard/profile", icon: User },
 ];
 
 interface DashboardLayoutProps {
@@ -74,8 +82,46 @@ export function DashboardLayout({ children, type }: DashboardLayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout, token } = useAuthStore();
+  const [activePackages, setActivePackages] = useState<any[]>([]);
 
-  const navItems = type === "admin" ? adminNavItems : userNavItems;
+  useEffect(() => {
+    if (type === "user" && token) {
+      const fetchPackages = async () => {
+        try {
+          const response = await userService.getStatisticsDashboard();
+          if (response.success) {
+            setActivePackages(response.data.active_packages);
+          }
+        } catch (error) {
+          console.error("Failed to fetch sidebar packages:", error);
+        }
+      };
+      fetchPackages();
+    }
+  }, [type, token]);
+
+  const navItems = type === "admin" 
+    ? adminNavItems 
+    : userNavItems.map(item => {
+        if (item.title === "Persiapan Seleksi") {
+          const subItems = activePackages
+            .filter(pkg => pkg.category_type === 'bimbel' && pkg.status === 'active')
+            .map(pkg => ({
+              title: pkg.name,
+              href: `/dashboard/materials?packageId=${pkg.package_id}`
+            }));
+          return { ...item, subItems };
+        }
+        if (item.title === "Tryout & Latihan") {
+          const tryoutPackages = activePackages.filter(pkg => pkg.category_type === 'tryout' && pkg.status === 'active');
+          const subItems = tryoutPackages.map(pkg => ({
+            title: pkg.name,
+            href: `/dashboard/tryouts?packageId=${pkg.package_id}`
+          }));
+          return { ...item, subItems };
+        }
+        return item;
+      });
 
   const handleLogout = async () => {
     const result = await authService.logout();
@@ -104,13 +150,16 @@ export function DashboardLayout({ children, type }: DashboardLayoutProps) {
           </div>
           <span className="font-bold text-primary">{appName}</span>
         </Link>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        >
-          {isMobileMenuOpen ? <X /> : <Menu />}
-        </Button>
+        <div className="flex items-center gap-2">
+          <NotificationBell />
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? <X /> : <Menu />}
+          </Button>
+        </div>
       </header>
 
       {/* Mobile Menu Overlay */}
@@ -163,22 +212,55 @@ export function DashboardLayout({ children, type }: DashboardLayoutProps) {
             <ScrollArea className="flex-1 px-3 py-4">
               <nav className="space-y-1">
                 {navItems.map((item) => {
-                  const isActive = location.pathname === item.href;
+                  const isActive = location.pathname === item.href || (item.subItems?.some(sub => location.pathname + location.search === sub.href));
+                  const hasSubItems = item.subItems && item.subItems.length > 0;
+
                   return (
-                    <Link
-                      key={item.href}
-                      to={item.href}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className={cn(
-                        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                        isActive
-                          ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                          : "text-sidebar-foreground hover:bg-sidebar-accent/50"
+                    <div key={item.href || item.title} className="space-y-1">
+                      <Link
+                        to={item.href}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className={cn(
+                          "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                          isActive
+                            ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                            : "text-sidebar-foreground hover:bg-sidebar-accent/50"
+                        )}
+                      >
+                        <item.icon className="h-5 w-5 shrink-0" />
+                        {!isCollapsed && (
+                          <div className="flex flex-1 items-center justify-between">
+                            <span>{item.title}</span>
+                            {hasSubItems && (
+                              <ChevronDown className={cn(
+                                "h-4 w-4 transition-transform",
+                                isActive ? "rotate-0" : "-rotate-90"
+                              )} />
+                            )}
+                          </div>
+                        )}
+                      </Link>
+                      
+                      {hasSubItems && !isCollapsed && (
+                        <div className="ml-9 space-y-1 border-l border-sidebar-border pl-2">
+                          {item.subItems?.map((sub) => (
+                            <Link
+                              key={sub.href}
+                              to={sub.href}
+                              onClick={() => setIsMobileMenuOpen(false)}
+                              className={cn(
+                                "block rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                                location.pathname + location.search === sub.href
+                                  ? "text-sidebar-accent-foreground bg-sidebar-accent/20"
+                                  : "text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/30"
+                              )}
+                            >
+                              {sub.title}
+                            </Link>
+                          ))}
+                        </div>
                       )}
-                    >
-                      <item.icon className="h-5 w-5 shrink-0" />
-                      {!isCollapsed && <span>{item.title}</span>}
-                    </Link>
+                    </div>
                   );
                 })}
               </nav>
@@ -236,6 +318,11 @@ export function DashboardLayout({ children, type }: DashboardLayoutProps) {
             isCollapsed ? "lg:ml-[70px]" : "lg:ml-64"
           )}
         >
+          {/* Desktop Top Header */}
+          <header className="sticky top-0 z-30 hidden h-16 items-center justify-end border-b bg-background/80 px-8 backdrop-blur-md lg:flex">
+            <NotificationBell />
+          </header>
+
           <div className="min-h-screen p-4 lg:p-6">{children}</div>
         </main>
       </div>

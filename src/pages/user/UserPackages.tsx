@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle2, Package, Loader2, AlertCircle, Play } from "lucide-react";
+import { Play, Loader2, Search, Package, CheckCircle2, BookOpen, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { userService, PackageItem, PromoItem } from "@/lib/userService";
 import { useCheckoutStore } from "@/stores/checkoutStore";
@@ -23,6 +23,8 @@ interface ActivePackage {
   status: "active" | "expired";
   is_free: boolean;
   has_answer_key: boolean;
+  category_type?: string;
+  category_name?: string;
 }
 
 function formatEndsAt(isoDate: string | null): string {
@@ -42,6 +44,10 @@ export default function UserPackages() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [startingPackageId, setStartingPackageId] = useState<number | null>(null);
+  const [searchParams] = useSearchParams();
+  const searchParamQuery = searchParams.get("search")?.toLowerCase() || "";
+  const typeFilter = searchParams.get("type") || "all";
+  const categoryIdFilter = searchParams.get("category_id");
 
   const navigate = useNavigate();
   const { setSelectedPackage } = useCheckoutStore();
@@ -55,7 +61,12 @@ export default function UserPackages() {
     }).format(price);
   };
 
-  const handleStartAttempt = async (packageId: number) => {
+  const handleStartAttempt = async (packageId: number, categoryType?: string) => {
+    if (categoryType === 'bimbel') {
+      navigate(`/dashboard/materials?packageId=${packageId}`);
+      return;
+    }
+
     try {
       setStartingPackageId(packageId);
       const response = await attemptService.startAttempt(packageId);
@@ -82,15 +93,42 @@ export default function UserPackages() {
         // Fetch dashboard data (bundles, regular packages, promos)
         const dashboardResponse = await userService.getDashboard();
         if (dashboardResponse.success) {
-          setBundles(dashboardResponse.data.bundles.filter(b => b.is_active));
-          setRegular(dashboardResponse.data.regular.filter(r => r.is_active));
+          let bundleList = dashboardResponse.data.bundles.filter(b => b.is_active);
+          let regularList = dashboardResponse.data.regular.filter(r => r.is_active);
+
+          if (searchParamQuery) {
+            bundleList = bundleList.filter(b => b.name.toLowerCase().includes(searchParamQuery));
+            regularList = regularList.filter(r => r.package?.name.toLowerCase().includes(searchParamQuery) || r.name.toLowerCase().includes(searchParamQuery));
+          }
+
+          if (typeFilter !== "all") {
+            bundleList = bundleList.filter(b => b.category?.type === typeFilter);
+            regularList = regularList.filter(r => r.category?.type === typeFilter || r.package?.category?.type === typeFilter);
+          }
+
+          if (categoryIdFilter) {
+            const catId = parseInt(categoryIdFilter);
+            bundleList = bundleList.filter(b => b.category?.id === catId);
+            regularList = regularList.filter(r => r.category?.id === catId || r.package?.category?.id === catId);
+          }
+
+          setBundles(bundleList);
+          setRegular(regularList);
           setPromos(dashboardResponse.data.promos.filter(p => p.status === 'active'));
         }
 
         // Fetch user's active packages from statistics dashboard
         const statsResponse = await userService.getStatisticsDashboard();
         if (statsResponse.success) {
-          setActivePackages(statsResponse.data.active_packages);
+          let list = statsResponse.data.active_packages;
+          if (typeFilter !== "all") {
+            list = list.filter(pkg => pkg.category_type === typeFilter);
+          }
+          if (categoryIdFilter) {
+            const catId = parseInt(categoryIdFilter);
+            list = list.filter(pkg => pkg.category_id === catId);
+          }
+          setActivePackages(list);
         }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load packages');
@@ -100,7 +138,7 @@ export default function UserPackages() {
     };
 
     fetchData();
-  }, []);
+  }, [searchParamQuery, typeFilter]);
 
   const handleSelectPackage = (product: PackageItem) => {
     setSelectedPackage(product);
@@ -112,8 +150,16 @@ export default function UserPackages() {
       <div className="space-y-8">
         {/* Header */}
         <div>
-          <h1 className="text-2xl font-bold">Paket Saya</h1>
-          <p className="text-muted-foreground">Lihat paket yang Anda beli dan jelajahi paket lainnya</p>
+          <h1 className="text-2xl font-bold">
+            {typeFilter === 'bimbel' ? 'Persiapan Seleksi (Bimbel)' : typeFilter === 'tryout' ? 'Tryout & Latihan' : 'Paket Saya'}
+          </h1>
+          <p className="text-muted-foreground">
+            {typeFilter === 'bimbel' 
+              ? 'Lihat materi bimbel aktif pengerjaan dan pilih paket bimbel lainnya' 
+              : typeFilter === 'tryout' 
+                ? 'Latih kemampuan Anda dengan tryout pilihan dan jelajahi paket latihan lainnya' 
+                : 'Lihat paket yang Anda beli dan jelajahi paket lainnya'}
+          </p>
         </div>
 
         {/* Active Subscriptions - User's Purchased Packages */}
@@ -136,8 +182,13 @@ export default function UserPackages() {
                     </div>
                     <CardHeader>
                       <CardTitle className="mt-4">{pkg.name}</CardTitle>
-                      <CardDescription>
-                        <Badge variant="outline" className="mt-2">
+                      <CardDescription className="flex flex-wrap gap-1 mt-2">
+                        {pkg.category_name && (
+                          <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary hover:bg-primary/20">
+                            {pkg.category_name}
+                          </Badge>
+                        )}
+                        <Badge variant="outline" className="text-[10px] font-bold uppercase tracking-wider">
                           {pkg.type}
                         </Badge>
                       </CardDescription>
@@ -175,8 +226,8 @@ export default function UserPackages() {
                       <Button
                         className="mt-4 w-full"
                         variant={isActive ? "default" : "outline"}
-                        disabled={!isActive || startingPackageId !== null}
-                        onClick={() => handleStartAttempt(pkg.package_id)}
+                        disabled={(!isActive || startingPackageId !== null) && pkg.category_type !== 'bimbel'}
+                        onClick={() => handleStartAttempt(pkg.package_id, pkg.category_type)}
                       >
                         {startingPackageId === pkg.package_id ? (
                           <>
@@ -185,8 +236,17 @@ export default function UserPackages() {
                           </>
                         ) : (
                           <>
-                            <Play className="mr-2 h-4 w-4" />
-                            {isActive ? "Mulai Latihan" : "Tidak Tersedia"}
+                            {pkg.category_type === 'bimbel' ? (
+                              <>
+                                <BookOpen className="mr-2 h-4 w-4" />
+                                {isActive ? "Mulai Belajar" : "Tidak Tersedia"}
+                              </>
+                            ) : (
+                              <>
+                                <Play className="mr-2 h-4 w-4" />
+                                {isActive ? "Mulai Latihan" : "Tidak Tersedia"}
+                              </>
+                            )}
                           </>
                         )}
                       </Button>
@@ -239,7 +299,14 @@ export default function UserPackages() {
                       <img src={`https://picsum.photos/1024/1024?random=${bundle.id}`} alt="package" className="h-full w-full object-cover" />
                     </div> */}
                     <CardTitle className="mt-2">{bundle.name}</CardTitle>
-                    <CardDescription>{bundle.description}</CardDescription>
+                    <CardDescription className="space-y-2">
+                      {bundle.category?.name && (
+                        <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
+                          {bundle.category.name}
+                        </Badge>
+                      )}
+                      <p className="line-clamp-2">{bundle.description}</p>
+                    </CardDescription>
                   </CardHeader>
 
                   <CardContent>
@@ -290,13 +357,20 @@ export default function UserPackages() {
                       <img src={`https://picsum.photos/1024/1024?random=${reg.id}`} alt="package" className="h-full w-full object-cover" />
                     </div> */}
                     <CardTitle className="mt-4">{reg.package?.name}</CardTitle>
-                    <div className="mb-4">
-                      <span className="text-3xl font-bold">{formatPrice(reg.price)}</span>
+                    {(reg.category?.name || reg.package?.category?.name) && (
+                      <div className="mt-2">
+                        <Badge variant="secondary" className="text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
+                          {reg.category?.name || reg.package?.category?.name}
+                        </Badge>
+                      </div>
+                    )}
+                    <div className="mb-4 mt-2">
+                      <span className="text-3xl font-bold text-primary">{formatPrice(reg.price)}</span>
                     </div>
                     {reg.grants_answer_key && (
                       <div className="mt-1 flex items-center gap-2 bg-green-50 p-2 rounded-md border border-green-100 mb-2">
                         <CheckCircle2 className="h-4 w-4 text-green-600" />
-                        <span className="text-xs font-bold text-green-700">Termasuk Kunci Jawaban</span>
+                        <span className="text-xs font-bold text-green-700 italic">✓ Isi Paket Termasuk Pembahasan</span>
                       </div>
                     )}
                   </CardHeader>

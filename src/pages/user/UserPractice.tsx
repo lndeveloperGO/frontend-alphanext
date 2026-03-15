@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,6 +24,8 @@ interface PackageItem {
 
 export default function UserPractice() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const packageIdParam = searchParams.get("packageId");
   const { toast } = useToast();
   const [packages, setPackages] = useState<PackageItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,7 +83,13 @@ export default function UserPractice() {
     return packages.filter((pkg) => pkg.type === selectedType);
   };
 
-  const activePackages = getFilteredPackages().filter((pkg) => pkg.status === "active");
+  const activePackages = getFilteredPackages().filter((pkg) => {
+    const isStatusActive = pkg.status === "active";
+    if (packageIdParam) {
+      return isStatusActive && pkg.package_id === parseInt(packageIdParam);
+    }
+    return isStatusActive;
+  });
 
   const formatEndsAt = (dateString: string | null): string => {
     if (!dateString) return "Tanpa batas";

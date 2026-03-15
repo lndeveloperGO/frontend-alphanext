@@ -270,6 +270,11 @@ export const packageService = {
         price: number;
         is_active: boolean;
         grants_answer_key: boolean;
+        category: {
+          id: number;
+          name: string;
+          type: string;
+        };
         packages: Array<{
           id: number;
           name: string;
@@ -285,6 +290,11 @@ export const packageService = {
         price: number;
         is_active: boolean;
         grants_answer_key: boolean;
+        category: {
+          id: number;
+          name: string;
+          type: string;
+        };
         package: {
           id: number;
           name: string;

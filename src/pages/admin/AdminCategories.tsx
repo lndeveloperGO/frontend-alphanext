@@ -26,9 +26,17 @@ import {
   AlertDialogFooter,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Loader2, Trash2, Pencil, Plus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -48,7 +56,10 @@ export default function AdminCategories() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<DialogMode>(null);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
-  const [formData, setFormData] = useState<{ name: string }>({ name: "" });
+  const [formData, setFormData] = useState<{ name: string; type: string }>({ 
+    name: "",
+    type: "tryout" 
+  });
   const { toast } = useToast();
 
   // Load categories
@@ -76,10 +87,10 @@ export default function AdminCategories() {
   const handleOpenDialog = (mode: DialogMode, category?: Category) => {
     setDialogMode(mode);
     if (mode === "create") {
-      setFormData({ name: "" });
+      setFormData({ name: "", type: "tryout" });
     } else if (mode === "edit" && category) {
       setSelectedCategory(category);
-      setFormData({ name: category.name });
+      setFormData({ name: category.name, type: category.type });
     }
     setDialogOpen(true);
   };
@@ -88,7 +99,7 @@ export default function AdminCategories() {
     setDialogOpen(false);
     setDialogMode(null);
     setSelectedCategory(null);
-    setFormData({ name: "" });
+    setFormData({ name: "", type: "tryout" });
   };
 
   const handleSubmit = async () => {
@@ -204,6 +215,7 @@ export default function AdminCategories() {
                     <TableRow>
                       <TableHead>ID</TableHead>
                       <TableHead>Nama</TableHead>
+                      <TableHead>Tipe</TableHead>
                       <TableHead className="w-24 text-right">Aksi</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -212,6 +224,11 @@ export default function AdminCategories() {
                       <TableRow key={category.id}>
                         <TableCell className="font-medium">{category.id}</TableCell>
                         <TableCell>{category.name}</TableCell>
+                        <TableCell>
+                          <Badge variant={category.type === 'tryout' ? 'default' : 'secondary'} className="capitalize">
+                            {category.type === 'tryout' ? 'Latihan' : 'Bimbel'}
+                          </Badge>
+                        </TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-2">
                             <Button
@@ -266,6 +283,28 @@ export default function AdminCategories() {
                 }
                 disabled={submitting}
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="type">Tipe Kategori</Label>
+              <Select
+                value={formData.type}
+                onValueChange={(value) =>
+                  setFormData({ ...formData, type: value })
+                }
+                disabled={submitting}
+              >
+                <SelectTrigger id="type">
+                  <SelectValue placeholder="Pilih tipe" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="tryout">Latihan / Tryout</SelectItem>
+                  <SelectItem value="bimbel">Bimbel / Materi</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Menentukan di tab mana kategori ini akan muncul.
+              </p>
             </div>
           </div>
 

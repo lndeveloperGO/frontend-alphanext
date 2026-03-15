@@ -1,17 +1,43 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/stores/authStore";
-import { BookOpen, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { getAppName, getThemePrimary } from "@/lib/env";
+import { getAppName } from "@/lib/env";
 
 export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState<string | null>(null);
   const { isAuthenticated, user, logout } = useAuthStore();
+  const navigate = useNavigate();
   const appName = getAppName();
 
   const dashboardLink = user?.role === "admin" ? "/admin" : "/dashboard";
+
+  const belajarItems = [
+    { name: "Seleksi TNI", query: "TNI" },
+    { name: "Seleksi POLRI", query: "POLRI" },
+    { name: "Seleksi Kedinasan", query: "Kedinasan" },
+    { name: "Seleksi CPNS", query: "CPNS" },
+    { name: "Seleksi BUMN", query: "BUMN" },
+  ];
+
+  const latihanItems = [
+    { name: "Tryout TNI", query: "TNI" },
+    { name: "Tryout POLRI", query: "POLRI" },
+    { name: "Tryout Kedinasan", query: "Kedinasan" },
+    { name: "Tryout CPNS", query: "CPNS" },
+    { name: "Tryout BUMN", query: "BUMN" },
+  ];
+
+  const handleLinkClick = (query?: string) => {
+    setDropdownOpen(null);
+    setIsMobileMenuOpen(false);
+    const basePath = isAuthenticated ? "/dashboard/packages" : "/packages";
+    const searchParam = query ? `?search=${query}` : "";
+    navigate(`${basePath}${searchParam}`);
+  };
 
   return (
     <nav className="sticky top-0 z-50 border-b bg-card/80 backdrop-blur-md">
@@ -28,30 +54,85 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden items-center gap-8 md:flex">
+          <div className="hidden items-center gap-6 md:flex">
+            <Link
+              to="/"
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Beranda
+            </Link>
+            
+            {/* Belajar Dropdown */}
+            <div 
+              className="relative"
+              onMouseEnter={() => setDropdownOpen("belajar")}
+              onMouseLeave={() => setDropdownOpen(null)}
+            >
+              <button
+                className={cn(
+                  "flex items-center gap-1 text-sm font-medium transition-colors hover:text-foreground",
+                  dropdownOpen === "belajar" ? "text-foreground" : "text-muted-foreground"
+                )}
+              >
+                Belajar
+                <ChevronDown className={cn("h-4 w-4 transition-transform", dropdownOpen === "belajar" && "rotate-180")} />
+              </button>
+
+              {dropdownOpen === "belajar" && (
+                <div className="absolute left-0 top-full pt-4">
+                  <div className="w-56 overflow-hidden rounded-xl border bg-card p-2 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+                    {belajarItems.map((item) => (
+                      <button
+                        key={item.name}
+                        onClick={() => handleLinkClick(item.query)}
+                        className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                      >
+                        {item.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Latihan Dropdown */}
+            <div 
+              className="relative"
+              onMouseEnter={() => setDropdownOpen("latihan")}
+              onMouseLeave={() => setDropdownOpen(null)}
+            >
+              <button
+                className={cn(
+                  "flex items-center gap-1 text-sm font-medium transition-colors hover:text-foreground",
+                  dropdownOpen === "latihan" ? "text-foreground" : "text-muted-foreground"
+                )}
+              >
+                Latihan
+                <ChevronDown className={cn("h-4 w-4 transition-transform", dropdownOpen === "latihan" && "rotate-180")} />
+              </button>
+
+              {dropdownOpen === "latihan" && (
+                <div className="absolute left-0 top-full pt-4">
+                  <div className="w-56 overflow-hidden rounded-xl border bg-card p-2 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+                    {latihanItems.map((item) => (
+                      <button
+                        key={item.name}
+                        onClick={() => handleLinkClick(item.query)}
+                        className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                      >
+                        {item.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <Link
               to="/#features"
               className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              Features
-            </Link>
-            <Link
-              to="/packages"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Paket
-            </Link>
-            <Link
-              to="/#pricing"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Pricing
-            </Link>
-            <Link
-              to="/#testimonial"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Testimonial
+              Info
             </Link>
           </div>
 
@@ -101,32 +182,51 @@ export function Navbar() {
       >
         <div className="flex flex-col gap-4">
           <Link
+            to="/"
+            className="text-sm font-medium text-muted-foreground"
+            onClick={() => setIsMobileMenuOpen(false)}
+          >
+            Beranda
+          </Link>
+          
+          {/* Mobile Belajar */}
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-semibold text-foreground">Belajar</span>
+            <div className="flex flex-col gap-1 pl-4">
+              {belajarItems.map((item) => (
+                <button
+                  key={item.name}
+                  onClick={() => handleLinkClick(item.query)}
+                  className="text-left text-sm text-muted-foreground hover:text-primary"
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Mobile Latihan */}
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-semibold text-foreground">Latihan</span>
+            <div className="flex flex-col gap-1 pl-4">
+              {latihanItems.map((item) => (
+                <button
+                  key={item.name}
+                  onClick={() => handleLinkClick(item.query)}
+                  className="text-left text-sm text-muted-foreground hover:text-primary"
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <Link
             to="/#features"
             className="text-sm font-medium text-muted-foreground"
             onClick={() => setIsMobileMenuOpen(false)}
           >
-            Features
-          </Link>
-          <Link
-            to="/packages"
-            className="text-sm font-medium text-muted-foreground"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            Paket
-          </Link>
-          <Link
-            to="/#pricing"
-            className="text-sm font-medium text-muted-foreground"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            Pricing
-          </Link>
-          <Link
-            to="/#testimonial"
-            className="text-sm font-medium text-muted-foreground"
-            onClick={() => setIsMobileMenuOpen(false)}
-          >
-            Testimonial
+            Info
           </Link>
           <hr className="border-border" />
           {isAuthenticated ? (
@@ -142,6 +242,7 @@ export function Navbar() {
                   logout();
                   setIsMobileMenuOpen(false);
                 }}
+                className="w-full"
               >
                 Logout
               </Button>

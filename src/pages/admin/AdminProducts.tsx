@@ -49,6 +49,7 @@ import { useToast } from "@/hooks/use-toast";
 import { productService, Product, ProductType, ProductPackage, CreateProductInput } from "@/lib/productService";
 import { packageService, Package } from "@/lib/packageService";
 import { materialService, Material } from "@/lib/materialService";
+import { categoryService, Category } from "@/lib/categoryService";
 
 type DialogMode = "create" | "edit" | null;
 
@@ -62,6 +63,7 @@ interface FormData {
   packages?: ProductPackage[]; // For bundle
   selectedMaterialIds: string[]; // Attached materials
   grants_answer_key: boolean;
+  category_id?: number;
 }
 
 const emptyFormData: FormData = {
@@ -74,12 +76,14 @@ const emptyFormData: FormData = {
   packages: [],
   selectedMaterialIds: [],
   grants_answer_key: false,
+  category_id: undefined,
 };
 
 export default function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([]);
   const [packages, setPackages] = useState<Package[]>([]);
   const [materials, setMaterials] = useState<Material[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -102,14 +106,16 @@ export default function AdminProducts() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [productsData, packagesData, materialsData] = await Promise.all([
+      const [productsData, packagesData, materialsData, categoriesData] = await Promise.all([
         productService.getProducts(),
         packageService.getPackages(),
         materialService.getAdminMaterials(),
+        categoryService.getCategories(),
       ]);
       setProducts(productsData);
       setPackages(packagesData);
       setMaterials(materialsData.data || []);
+      setCategories(categoriesData);
     } catch (error) {
       toast({
         title: "Kesalahan",
@@ -144,6 +150,7 @@ export default function AdminProducts() {
           : [],
         selectedMaterialIds: [], // TODO: Load from product if available
         grants_answer_key: product.grants_answer_key,
+        category_id: product.category_id,
       });
     }
     setDialogOpen(true);
@@ -254,6 +261,7 @@ export default function AdminProducts() {
             is_active: formData.is_active,
             material_ids: formData.selectedMaterialIds.length > 0 ? formData.selectedMaterialIds : undefined,
             grants_answer_key: formData.grants_answer_key,
+            category_id: formData.category_id,
           }
           : {
             type: "bundle",
@@ -264,6 +272,7 @@ export default function AdminProducts() {
             packages: formData.packages!,
             material_ids: formData.selectedMaterialIds.length > 0 ? formData.selectedMaterialIds : undefined,
             grants_answer_key: formData.grants_answer_key,
+            category_id: formData.category_id,
           };
 
       if (dialogMode === "create") {
@@ -368,6 +377,7 @@ export default function AdminProducts() {
                     <TableRow>
                       <TableHead>ID</TableHead>
                       <TableHead>Nama</TableHead>
+                      <TableHead>Kategori</TableHead>
                       <TableHead>Tipe</TableHead>
                       <TableHead className="text-right">Harga</TableHead>
                       <TableHead className="text-center">Masa Aktif</TableHead>
@@ -382,6 +392,18 @@ export default function AdminProducts() {
                       <TableRow key={product.id}>
                         <TableCell className="font-medium">{product.id}</TableCell>
                         <TableCell>{product.name}</TableCell>
+                        <TableCell>
+                          {product.category ? (
+                            <div className="flex flex-col gap-1">
+                              <span className="font-medium">{product.category.name}</span>
+                              <Badge variant="outline" className="w-fit text-[10px] uppercase py-0 h-4">
+                                {product.category.type}
+                              </Badge>
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">Tanpa Kategori</span>
+                          )}
+                        </TableCell>
                         <TableCell>
                           <Badge variant={product.type === "single" ? "default" : "secondary"}>
                             {product.type === "single" ? "Satuan" : "Bundel"}
@@ -495,6 +517,36 @@ export default function AdminProducts() {
                 }
                 disabled={submitting}
               />
+            </div>
+
+            {/* Category Select */}
+            <div className="space-y-2">
+              <Label htmlFor="category">Kategori Utama (Latihan/Bimbel)</Label>
+              <Select
+                value={formData.category_id?.toString() || "none"}
+                onValueChange={(value) =>
+                  setFormData({ 
+                    ...formData, 
+                    category_id: value === "none" ? undefined : parseInt(value) 
+                  })
+                }
+                disabled={submitting}
+              >
+                <SelectTrigger id="category">
+                  <SelectValue placeholder="Pilih Kategori" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Tanpa Kategori</SelectItem>
+                  {categories.map((cat) => (
+                    <SelectItem key={cat.id} value={cat.id.toString()}>
+                      {cat.name} ({cat.type === 'tryout' ? 'Latihan' : 'Bimbel'})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Menentukan apakah produk ini muncul di tab Latihan atau Bimbel di halaman paket.
+              </p>
             </div>
 
             {/* Price */}

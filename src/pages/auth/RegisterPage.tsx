@@ -11,6 +11,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { AdvancedDatePicker } from "@/components/shadcn-studio/calendar/AdvancedDatePicker";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { useSiteSettings } from "@/hooks/use-site-settings";
+import { getImageUrl } from "@/lib/siteSettingService";
 
 const appName = getAppName();
 const appTagline = getAppTagline();
@@ -29,6 +31,10 @@ export default function RegisterPage() {
   const { register } = useAuthStore();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { settings } = useSiteSettings();
+
+  const logoUrl = settings?.app_logo ? getImageUrl(settings.app_logo) : "/logoAlphanext.jpg";
+  const registerBgUrl = settings?.register_bg_image ? getImageUrl(settings.register_bg_image) : "https://cdn.antaranews.com/cache/1200x800/2021/08/10/shutterstock_1389777500.jpg";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,7 +95,7 @@ export default function RegisterPage() {
       <div
         className="relative hidden w-0 flex-1 lg:block"
         style={{
-          backgroundImage: "url('https://cdn.antaranews.com/cache/1200x800/2021/08/10/shutterstock_1389777500.jpg')",
+          backgroundImage: `url('${registerBgUrl}')`,
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
@@ -111,11 +117,11 @@ export default function RegisterPage() {
         <div className="mx-auto w-full max-w-sm lg:w-96">
           <div className="mb-8">
             <Link to="/" className="flex items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary overflow-hidden">
                 <img
-                  src="/logoAlphanext.jpg"
+                  src={logoUrl}
                   alt={appName}
-                  className=" rounded-xl"
+                  className="w-full h-full object-cover"
                 />
               </div>
               <span className="text-2xl font-bold">{appName}</span>

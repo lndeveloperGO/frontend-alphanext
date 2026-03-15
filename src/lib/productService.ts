@@ -45,6 +45,12 @@ export interface Product {
   packages?: ProductPackageWithPivot[]; // For bundle products
   material_ids?: string[]; // Attached materials for premium access
   grants_answer_key: boolean;
+  category_id?: number; // Direct category assignment
+  category?: {
+    id: number;
+    name: string;
+    type: string;
+  };
   created_at?: string;
   updated_at?: string;
 }
@@ -58,6 +64,7 @@ export interface CreateSingleProductInput {
   is_active?: boolean;
   material_ids?: string[]; // Attached materials for premium access
   grants_answer_key?: boolean;
+  category_id?: number;
 }
 
 export interface CreateBundleProductInput {
@@ -69,6 +76,7 @@ export interface CreateBundleProductInput {
   packages: ProductPackage[];
   material_ids?: string[]; // Attached materials for premium access
   grants_answer_key?: boolean;
+  category_id?: number;
 }
 
 export type CreateProductInput = CreateSingleProductInput | CreateBundleProductInput;
@@ -81,6 +89,7 @@ export interface UpdateSingleProductInput {
   access_days?: number;
   is_active?: boolean;
   grants_answer_key?: boolean;
+  category_id?: number;
 }
 
 export interface UpdateBundleProductInput {
@@ -91,6 +100,7 @@ export interface UpdateBundleProductInput {
   is_active?: boolean;
   packages?: ProductPackage[];
   grants_answer_key?: boolean;
+  category_id?: number;
 }
 
 export type UpdateProductInput = UpdateSingleProductInput | UpdateBundleProductInput;

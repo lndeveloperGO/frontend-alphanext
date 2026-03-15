@@ -6,16 +6,19 @@ const getApiUrl = () => getApiBaseUrl();
 export interface Category {
   id: number;
   name: string;
+  type: string; // 'tryout' or 'bimbel'
   createdAt?: string;
   updatedAt?: string;
 }
 
 export interface CreateCategoryInput {
   name: string;
+  type: string;
 }
 
 export interface UpdateCategoryInput {
   name: string;
+  type?: string;
 }
 
 const getAuthHeader = () => {
