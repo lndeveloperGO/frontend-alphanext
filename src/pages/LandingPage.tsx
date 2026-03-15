@@ -10,6 +10,8 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils"
 import { SEO } from "@/components/common/SEO";
 import { ShareButton } from "@/components/common/ShareButton";
+import { useSiteSettings } from "@/hooks/use-site-settings";
+import { getImageUrl } from "@/lib/siteSettingService";
 import {
   Carousel,
   CarouselContent,
@@ -114,6 +116,9 @@ export default function LandingPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { settings } = useSiteSettings();
+
+  const landingCtaBgUrl = settings?.landing_cta_bg_image ? getImageUrl(settings.landing_cta_bg_image) : "/BackropAlphaNext_LandingPage.png";
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -391,7 +396,7 @@ export default function LandingPage() {
       {/* CTA Section */}
       <section className="gradient-primary py-20"
         style={{
-          backgroundImage: "url('/BackropAlphaNext_LandingPage.png')",
+          backgroundImage: `url('${landingCtaBgUrl}')`,
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}>

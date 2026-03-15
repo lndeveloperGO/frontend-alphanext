@@ -25,6 +25,11 @@ interface Product {
     name: string;
     type: string;
   };
+  category?: {
+    id: number;
+    name: string;
+    type: string;
+  };
   grants_answer_key: boolean;
 }
 
@@ -35,6 +40,7 @@ export default function PackagesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedType, setSelectedType] = useState<string>("all");
+  const [selectedCategoryType, setSelectedCategoryType] = useState<string>("all");
   const [searchParams] = useSearchParams();
   const searchParamQuery = searchParams.get("search") || "";
   const [searchQuery, setSearchQuery] = useState<string>(searchParamQuery);
@@ -61,6 +67,7 @@ export default function PackagesPage() {
             type: b.type,
             is_active: b.is_active,
             packages: b.packages,
+            category: b.category,
             grants_answer_key: b.grants_answer_key,
           })),
           ...response.data.regular.map((r) => ({
@@ -69,7 +76,7 @@ export default function PackagesPage() {
             price: r.price,
             type: r.type,
             is_active: r.is_active,
-            package: r.package,
+            category: r.category,
             grants_answer_key: r.grants_answer_key,
           })),
         ];
@@ -91,23 +98,25 @@ export default function PackagesPage() {
   useEffect(() => {
     let filtered = products;
 
-    // Filter by type
-    if (selectedType !== "all") {
-      filtered = filtered.filter((p) => p.type === selectedType);
+    // Filter by Category Type (Tryout/Bimbel)
+    if (selectedCategoryType !== "all") {
+      filtered = filtered.filter((p) => p.category?.type === selectedCategoryType);
     }
 
     // Filter by search query
     if (searchQuery.trim()) {
       filtered = filtered.filter((p) =>
-        p.name.toLowerCase().includes(searchQuery.toLowerCase())
+        p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.category?.name.toLowerCase().includes(searchQuery.toLowerCase())
       );
     }
 
     setFilteredProducts(filtered);
-  }, [products, selectedType, searchQuery]);
+  }, [products, selectedType, selectedCategoryType, searchQuery]);
 
   // Get unique types
   const types = ["all", ...new Set(products.map((p) => p.type))];
+  const categoryTypes = ["all", "tryout", "bimbel"];
 
   return (
     <div className="min-h-screen bg-background">
@@ -128,9 +137,9 @@ export default function PackagesPage() {
           </div>
 
           {/* Filters */}
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">
+          <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
             {/* Search */}
-            <div className="flex-1">
+            <div className="lg:col-span-2">
               <label className="mb-2 block text-sm font-medium">Cari Paket</label>
               <input
                 type="text"
@@ -141,18 +150,36 @@ export default function PackagesPage() {
               />
             </div>
 
+            {/* Category Type Filter */}
+            <div>
+              <label className="mb-2 block text-sm font-medium">Kategori</label>
+              <select
+                value={selectedCategoryType}
+                onChange={(e) => setSelectedCategoryType(e.target.value)}
+                className="w-full rounded-lg border border-input bg-background px-4 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              >
+                {categoryTypes.map((type) => (
+                  <option key={type} value={type}>
+                    {type === "all"
+                      ? "Semua Kategori"
+                      : type === "tryout" ? "Latihan / Tryout" : "Bimbel / Materi"}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             {/* Type Filter */}
             <div>
               <label className="mb-2 block text-sm font-medium">Jenis Paket</label>
               <select
                 value={selectedType}
                 onChange={(e) => setSelectedType(e.target.value)}
-                className="rounded-lg border border-input bg-background px-4 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-lg border border-input bg-background px-4 py-2 text-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               >
                 {types.map((type) => (
                   <option key={type} value={type}>
                     {type === "all"
-                      ? "Semua Paket"
+                      ? "Semua Jenis"
                       : type.charAt(0).toUpperCase() + type.slice(1)}
                   </option>
                 ))}
@@ -185,9 +212,20 @@ export default function PackagesPage() {
                       <div className="mb-4 flex items-start justify-between">
                         <div className="flex flex-1 flex-col">
                           <h3 className="text-xl font-semibold">{product.name}</h3>
-                          <p className="text-sm text-muted-foreground capitalize">
-                            {typeLabel}
-                          </p>
+                          <div className="flex flex-wrap gap-2 mt-1">
+                            <p className="text-sm text-muted-foreground capitalize">
+                              {typeLabel}
+                            </p>
+                            {product.category && (
+                              <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                                product.category.type === 'tryout' 
+                                  ? 'bg-blue-100 text-blue-700' 
+                                  : 'bg-purple-100 text-purple-700'
+                              }`}>
+                                {product.category.name}
+                              </span>
+                            )}
+                          </div>
                         </div>
                         <div className="flex items-center gap-2">
                           {product.is_active && (

@@ -7,6 +7,8 @@ import { useAuthStore } from "@/stores/authStore";
 import { BookOpen, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getAppName, getAppTagline } from "@/lib/env";
+import { useSiteSettings } from "@/hooks/use-site-settings";
+import { getImageUrl } from "@/lib/siteSettingService";
 
 const appName = getAppName();
 const appTagline = getAppTagline();
@@ -19,6 +21,10 @@ export default function LoginPage() {
   const { login } = useAuthStore();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { settings } = useSiteSettings();
+
+  const logoUrl = settings?.app_logo ? getImageUrl(settings.app_logo) : "/logoAlphanext.jpg";
+  const loginBgUrl = settings?.login_bg_image ? getImageUrl(settings.login_bg_image) : "https://cdn-prd.tongkolspace.com/hipwee/wp-content/uploads/2020/12/hipwee-Depositphotos_317220796_l-2015.jpg";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,11 +63,11 @@ export default function LoginPage() {
         <div className="mx-auto w-full max-w-sm lg:w-96">
           <div className="mb-8">
             <Link to="/" className="flex items-center gap-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary overflow-hidden">
                 <img
-                  src="/logoAlphanext.jpg"
+                  src={logoUrl}
                   alt={appName}
-                  className=" rounded-xl"
+                  className="w-full h-full object-cover"
                 />
               </div>
               <span className="text-2xl font-bold">{appName}</span>
@@ -158,7 +164,7 @@ export default function LoginPage() {
       <div
         className="relative hidden w-0 flex-1 lg:block"
         style={{
-          backgroundImage: "url('https://cdn-prd.tongkolspace.com/hipwee/wp-content/uploads/2020/12/hipwee-Depositphotos_317220796_l-2015.jpg')",
+          backgroundImage: `url('${loginBgUrl}')`,
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}

@@ -33,6 +33,8 @@ import PackageQuestions from "./pages/admin/PackageQuestions";
 import BulkQuestionImport from "./pages/admin/BulkQuestionImport";
 import AdminPackageMaterials from "./pages/admin/AdminPackageMaterials";
 import AdminMidtransSettings from "./pages/admin/AdminMidtransSettings";
+import AdminNotificationManagement from "./pages/admin/AdminNotificationManagement";
+import AdminSiteSettings from "./pages/admin/AdminSiteSettings";
 
 // User Pages
 import UserDashboard from "./pages/user/UserDashboard";
@@ -51,6 +53,8 @@ import UserCheckout from "./pages/user/UserCheckout";
 import AdminOrders from "./pages/admin/AdminOrders";
 import UserOrders from "./pages/user/UserOrders";
 import ReviewPage from "./pages/user/ReviewPage";
+import SelectionCalendar from "./pages/SelectionCalendar";
+
 
 
 
@@ -107,6 +111,9 @@ const App = () => (
             <Route path="/admin/profile" element={<ProtectedRoute allowedRoles={["admin"]}><AdminProfile /></ProtectedRoute>} />
             <Route path="/admin/orders" element={<ProtectedRoute allowedRoles={["admin"]}><AdminOrders /></ProtectedRoute>} />
             <Route path="/admin/midtrans-settings" element={<ProtectedRoute allowedRoles={["admin"]}><AdminMidtransSettings /></ProtectedRoute>} />
+            <Route path="/admin/notifications" element={<ProtectedRoute allowedRoles={["admin"]}><AdminNotificationManagement /></ProtectedRoute>} />
+            <Route path="/admin/selection-calendar" element={<ProtectedRoute allowedRoles={["admin"]}><SelectionCalendar /></ProtectedRoute>} />
+            <Route path="/admin/site-settings" element={<ProtectedRoute allowedRoles={["admin"]}><AdminSiteSettings /></ProtectedRoute>} />
 
             {/* User Routes */}
             <Route path="/dashboard" element={<ProtectedRoute allowedRoles={["user"]}><UserDashboard /></ProtectedRoute>} />
@@ -120,6 +127,7 @@ const App = () => (
             <Route path="/dashboard/history" element={<ProtectedRoute allowedRoles={["user"]}><UserDashboard /></ProtectedRoute>} />
             <Route path="/dashboard/rankings" element={<ProtectedRoute allowedRoles={["user"]}><UserRankings /></ProtectedRoute>} />
             <Route path="/dashboard/profile" element={<ProtectedRoute allowedRoles={["user"]}><UserProfile /></ProtectedRoute>} />
+            <Route path="/dashboard/selection-calendar" element={<ProtectedRoute allowedRoles={["user"]}><SelectionCalendar /></ProtectedRoute>} />
             <Route path="/dashboard/test" element={<ProtectedRoute allowedRoles={["user"]}><UserTest /></ProtectedRoute>} />
             <Route path="/dashboard/tryout/review/:attemptId" element={<ProtectedRoute allowedRoles={["user"]}><ReviewPage /></ProtectedRoute>} />
 

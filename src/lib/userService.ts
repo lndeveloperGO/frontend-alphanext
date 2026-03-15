@@ -89,6 +89,16 @@ export interface PackageItem {
     name: string;
     description?: string;
     price: number;
+    category?: {
+      id: number;
+      name: string;
+      type: string;
+    };
+  };
+  category?: {
+    id: number;
+    name: string;
+    type: string;
   };
 }
 
@@ -292,6 +302,8 @@ export const userService = {
         name: string;
         type: string;
         category_id: number;
+        category_name: string;
+        category_type: string;
         starts_at: string | null;
         ends_at: string | null;
         status: "active" | "expired";
@@ -334,6 +346,8 @@ export const userService = {
       name: string;
       type: string;
       category_id: number;
+      category_name: string;
+      category_type: string;
       is_free: boolean;
       status: string;
       has_answer_key: boolean;
@@ -349,6 +363,32 @@ export const userService = {
     if (!response.ok) {
       const error = await response.json();
       throw new Error(error.message || "Failed to fetch user packages");
+    }
+
+    return await response.json();
+  },
+  /**
+   * Get Materials by Package
+   * GET /api/packages/{packageId}/materials
+   */
+  async getMaterialsByPackage(packageId: number): Promise<{
+    success: boolean;
+    data: Array<{
+      id: number;
+      type: 'ebook' | 'video';
+      title: string;
+      cover_url: string | null;
+      is_free: boolean;
+      sort_order: number;
+    }>;
+  }> {
+    const response = await fetch(`${getApiUrl()}/packages/${packageId}/materials`, {
+      method: "GET",
+      headers: getAuthHeader(),
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch package materials");
     }
 
     return await response.json();
